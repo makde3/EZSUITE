@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  background: #f7f6f1;
+  color: #0f2d46;
+}
+
+body {
+  min-height: 100vh;
+  background: #f7f6f1;
+  color: #0f2d46;
+  font-family: var(--font-sans), Inter, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), Montserrat, sans-serif;
+  font-weight: 700;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

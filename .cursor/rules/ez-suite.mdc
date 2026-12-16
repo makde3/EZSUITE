@@ -1,0 +1,42 @@
+---
+description: Architecture, sécurité multi-tenant et identité visuelle de la gamme E-Z pour EZ Suite
+alwaysApply: true
+---
+
+# EZ Suite — règles de gamme E-Z
+
+Toute génération de code suit cette charte. En cas de conflit avec un écran existant, aligner le nouveau code sur E-Z, pas sur l’ancien style.
+
+## 1. Charte graphique
+
+- Fond `#F7F6F1`. Cartes `#FFFFFF`, bordure fine `#E2E0D8`.
+- Marine `#0F2D46` : sidebar, textes, titres. Survol et états actifs secondaires `#1F3A56`.
+- Accent or `#F4C430` : bouton d’action principal, onglet actif, indicateur clé. Texte sur or : `#0F2D46`.
+- `Montserrat` 600/700 pour `h1`, `h2`, `h3` et le logo. `Inter` pour le reste.
+- En-tête de page : `<EzLogo />` et `<PageHeader />` (eyebrow, point or `#F4C430`, titre Montserrat, description courte).
+
+```tsx
+<PageHeader eyebrow="People" title="Équipes" description="Complétez les fiches agents." />
+```
+
+## 2. Stack
+
+- Next.js App Router, React, TypeScript strict, Tailwind CSS v4. Icônes : `lucide-react` seulement.
+- Pas de MUI, Ant Design, ni framework de composants lourd. Composants Tailwind légers, comme E-Z People.
+- CSV/Excel (`papaparse`, `xlsx`) : parsing 100 % dans le navigateur. Jamais dans une route API.
+
+## 3. Supabase multi-tenant
+
+- Chaque table filtre par `organization_id` via RLS. Le client n’utilise pas la service role et ne contourne pas le RLS.
+- Écritures de masse et créations sensibles : RPC PostgreSQL atomique, `UPSERT` sur la contrainte de grain.
+- Durées en base : secondes `INT`. Jamais de millisecondes.
+
+## 4. Métier
+
+- `logged_time_sec`, `available_time_sec`, `aux_time_sec` sont des totaux journaliers. Ne pas les sommer sur plusieurs skills du même agent et du même jour. Les conserver une fois (première skill), à 0 sur les suivantes.
+- `agent_assignments.end_date` est incluse. `NULL` = en cours. Une affectation au jour `J` clôture la précédente à `J - 1`. Pas de chevauchement.
+- Un agent créé par l’import Data Hub a `needs_completion = true` et reste mis en avant dans People jusqu’à complétion RH.
+
+## 5. Iso-périmètre
+
+People, Perf et WFM dans EZ Suite reprennent le vocabulaire, les formules et l’ergonomie de E-Z People, E-Z Perf et E-Z Forecast.
